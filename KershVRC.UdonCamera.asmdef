@@ -1,0 +1,29 @@
+{
+    "name":  "KershVRC.UdonCamera",
+    "rootNamespace":  "KershVRC.UdonCamera",
+    "references":  [
+                       "VRC.SDK3",
+                       "VRC.SDKBase",
+                       "VRC.Udon",
+                       "UdonSharp.Runtime"
+                   ],
+    "includePlatforms":  [
+
+                         ],
+    "excludePlatforms":  [
+
+                         ],
+    "allowUnsafeCode":  false,
+    "overrideReferences":  false,
+    "precompiledReferences":  [
+
+                              ],
+    "autoReferenced":  true,
+    "defineConstraints":  [
+
+                          ],
+    "versionDefines":  [
+
+                       ],
+    "noEngineReferences":  false
+}

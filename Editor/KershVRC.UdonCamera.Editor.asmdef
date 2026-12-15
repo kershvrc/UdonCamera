@@ -1,0 +1,33 @@
+{
+    "name":  "KershVRC.UdonCamera.Editor",
+    "rootNamespace":  "KershVRC.UdonCamera.Editor",
+    "references":  [
+                       "KershVRC.UdonCamera",
+                       "VRC.SDK3",
+                       "VRC.SDK3.Editor",
+                       "VRC.SDKBase",
+                       "VRC.SDKBase.Editor",
+                       "VRC.Udon",
+                       "UdonSharp.Runtime",
+                       "UdonSharp.Editor"
+                   ],
+    "includePlatforms":  [
+                             "Editor"
+                         ],
+    "excludePlatforms":  [
+
+                         ],
+    "allowUnsafeCode":  false,
+    "overrideReferences":  false,
+    "precompiledReferences":  [
+
+                              ],
+    "autoReferenced":  true,
+    "defineConstraints":  [
+
+                          ],
+    "versionDefines":  [
+
+                       ],
+    "noEngineReferences":  false
+}
