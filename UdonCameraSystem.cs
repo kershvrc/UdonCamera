@@ -36,6 +36,10 @@ public class UdonCameraSystem : UdonSharpBehaviour
     public float maxFov = 120f;
     [Tooltip("Start with the viewer switched on. The power button on the screen turns it off and on.")]
     public bool startPowered = true;
+    [Tooltip("How fast holding left or right moves the camera (degrees per second)")]
+    public float manualPanSpeed = 40f;
+    [Tooltip("How fast holding up or down moves the camera (degrees per second)")]
+    public float manualTiltSpeed = 30f;
 
     [Header("See through a player's eyes")]
     [Tooltip("Off: the player-view controls are hidden and the feature is switched off. On: a dropdown of everyone in the instance lets you watch through their eyes.")]
@@ -55,6 +59,9 @@ public class UdonCameraSystem : UdonSharpBehaviour
     public Text resolutionLabel;
     public Text powerLabel;
     public Image powerImage;
+    public GameObject manualGroup;  // the arrow pad, status text and mode button (hidden when watching a player)
+    public Text panTiltLabel;
+    public Text modeLabel;
     public GameObject playerGroup;
     public Text playerHeaderLabel;
     public GameObject playerList;
@@ -75,6 +82,9 @@ public class UdonCameraSystem : UdonSharpBehaviour
     float tick;
     bool listOpen;
     bool powered = true;
+    int holdPan;    // -1 / 0 / +1 while an arrow is held
+    int holdTilt;
+    float holdStart;
     int[] listIds = new int[0];
 
     void Start()
@@ -147,11 +157,13 @@ public class UdonCameraSystem : UdonSharpBehaviour
         activeCam = feeds[i].feedCamera;
         BeginCurrent();
         SetText(titleLabel, "CAM " + (i + 1) + (HasName(i) ? " - " + FeedLabel(i) : ""));
+        RefreshManualUI();
     }
 
     void ShowIdle()
     {
         SetText(titleLabel, "NO CAMERAS");
+        SetActive(manualGroup, false);
         if (hintLabel != null)
         {
             hintLabel.text = "No camera feeds are assigned";
@@ -187,6 +199,7 @@ public class UdonCameraSystem : UdonSharpBehaviour
 
     void StopCurrent()
     {
+        ReleaseHold();
         if (activeCam != null) activeCam.enabled = false;
         activeCam = null;
     }
@@ -253,12 +266,17 @@ public class UdonCameraSystem : UdonSharpBehaviour
     void Update()
     {
         if (playerMode && powered) FollowPlayer();
+        if (powered)
+        {
+            SyncFov();
+            ApplyHold(Time.deltaTime);
+        }
 
         tick += Time.deltaTime;
         if (tick < 0.2f) return;
         tick = 0f;
         UpdateRange();
-        SyncFov();
+        UpdateManualLabels();
     }
 
     // ================= See through a player's eyes =================
@@ -356,6 +374,7 @@ public class UdonCameraSystem : UdonSharpBehaviour
         FollowPlayer();
         SetText(titleLabel, "EYES: " + p.displayName);
         SetText(playerHeaderLabel, p.displayName + "  v");
+        RefreshManualUI(); // hides the pan / tilt controls: you can only zoom through a player's eyes
     }
 
     // Per frame while watching a player: put the camera at their eyes.
@@ -395,6 +414,92 @@ public class UdonCameraSystem : UdonSharpBehaviour
         if (listOpen) RefreshList();
     }
 
+    // ================= Manual pan / tilt =================
+    // The arrow pad moves the feed's camera (and its pan / tilt meshes). Hold an arrow to keep moving, let go
+    // to stop; the circle in the middle points the camera straight ahead. Pressing an arrow takes manual
+    // control, and MODE hands the camera back to its automatic sweep. If the feed has Sync Movement ticked,
+    // everyone sees the camera move; otherwise it only moves for you.
+
+    UdonCameraFeed CurrentFeed()
+    {
+        if (playerMode || activeFeed < 0 || feeds == null || activeFeed >= feeds.Length) return null;
+        return feeds[activeFeed];
+    }
+
+    void SetActive(GameObject g, bool on)
+    {
+        if (g != null) g.SetActive(on);
+    }
+
+    // Shows the arrow pad for the feed on screen (hidden when watching a player, or if the feed doesn't allow it).
+    void RefreshManualUI()
+    {
+        UdonCameraFeed f = CurrentFeed();
+        SetActive(manualGroup, f != null && f.allowManualControl);
+        UpdateManualLabels();
+    }
+
+    void UpdateManualLabels()
+    {
+        UdonCameraFeed f = CurrentFeed();
+        if (f == null) return;
+        SetText(modeLabel, f.manual ? "MODE: MANUAL" : "MODE: AUTO");
+        SetText(panTiltLabel, f.manual ? "Pan " + f.manualPan.ToString("0") + "   Tilt " + f.manualTilt.ToString("0") : "Automatic sweep");
+    }
+
+    // The arrow buttons call these when pressed; ReleaseHold when let go (or when the pointer slides off).
+    public void HoldLeft() { StartHold(-1, 0); }
+    public void HoldRight() { StartHold(1, 0); }
+    public void HoldUp() { StartHold(0, 1); }
+    public void HoldDown() { StartHold(0, -1); }
+
+    public void ReleaseHold()
+    {
+        holdPan = 0;
+        holdTilt = 0;
+    }
+
+    void StartHold(int p, int t)
+    {
+        UdonCameraFeed f = CurrentFeed();
+        if (f == null || !f.allowManualControl || !powered) return;
+        holdPan = p;
+        holdTilt = t;
+        holdStart = Time.time;
+    }
+
+    // Per frame: keep moving while an arrow is held. A hold also times out after 15 seconds, in case the
+    // release is never delivered (for example if the laser pointer is taken away).
+    void ApplyHold(float dt)
+    {
+        if (holdPan == 0 && holdTilt == 0) return;
+        UdonCameraFeed f = CurrentFeed();
+        if (f == null || !powered || Time.time - holdStart > 15f)
+        {
+            ReleaseHold();
+            return;
+        }
+        f.NudgeManual(holdPan * manualPanSpeed * dt, holdTilt * manualTiltSpeed * dt);
+        UpdateManualLabels();
+    }
+
+    // The circle in the middle of the arrow pad.
+    public void CenterView()
+    {
+        UdonCameraFeed f = CurrentFeed();
+        if (f == null || !f.allowManualControl) return;
+        f.CenterManual();
+        UpdateManualLabels();
+    }
+
+    public void ToggleMode()
+    {
+        UdonCameraFeed f = CurrentFeed();
+        if (f == null || !f.allowManualControl) return;
+        f.SetManual(!f.manual);
+        UpdateManualLabels();
+    }
+
     // ================= Power =================
 
     public void TogglePower() { SetPower(!powered); }
@@ -416,6 +521,8 @@ public class UdonCameraSystem : UdonSharpBehaviour
             if (activeCam != null) activeCam.enabled = false;
             if (screen != null) screen.gameObject.SetActive(false);
             SetListOpen(false);
+            ReleaseHold();
+            SetActive(manualGroup, false);
             SetText(titleLabel, "CAMERAS OFF");
             if (hintLabel != null)
             {
