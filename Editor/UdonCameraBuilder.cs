@@ -37,7 +37,7 @@ public static class UdonCameraBuilder
 
     // ================= Menu items =================
 
-    [MenuItem("Tools/Udon Camera System/Create Camera System")]
+    [MenuItem("Tools/KershVRC/Udon Camera System/Create Camera System")]
     static void Create()
     {
         RenderTexture[] rts = GetOrCreateRenderTextures();
@@ -63,7 +63,7 @@ public static class UdonCameraBuilder
         Debug.Log("Udon Camera System created. Move the 'ViewerCanvas' child where you want the screen, then select your cameras and run Tools > Udon Camera System > Add Selected Cameras As Feeds.");
     }
 
-    [MenuItem("Tools/Udon Camera System/Add Selected Cameras As Feeds")]
+    [MenuItem("Tools/KershVRC/Udon Camera System/Add Selected Cameras As Feeds")]
     static void AddFeeds()
     {
         UdonCameraSystem sys = Object.FindObjectOfType<UdonCameraSystem>();
@@ -114,7 +114,7 @@ public static class UdonCameraBuilder
         Debug.Log("Udon Camera System: added " + added + " feed(s). The viewer now has " + feeds.Count + " button(s). Set each feed's name, pan and mesh on its Udon Camera Feed component.");
     }
 
-    [MenuItem("Tools/Udon Camera System/Rebuild Viewer UI")]
+    [MenuItem("Tools/KershVRC/Udon Camera System/Rebuild Viewer UI")]
     static void Rebuild()
     {
         UdonCameraSystem sys = Object.FindObjectOfType<UdonCameraSystem>();
