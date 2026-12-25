@@ -223,7 +223,7 @@ public static class UdonCameraBuilder
         bg.offsetMin = Vector2.zero;
         bg.offsetMax = Vector2.zero;
         Image bgImg = bg.gameObject.AddComponent<Image>();
-        bgImg.color = new Color(0.06f, 0.06f, 0.09f, 0.96f);
+        bgImg.color = new Color(0.0784f, 0.1412f, 0.1373f, 0.96f);
         bgImg.raycastTarget = false;
 
         Transform p = canvasGO.transform;
@@ -233,10 +233,10 @@ public static class UdonCameraBuilder
         Color dim = new Color(0.6f, 0.6f, 0.7f);
 
         // ---- title + screen ----
-        Text title = MakeText(p, "Title", "NO CAMERAS", new Vector2(0, 372), new Vector2(600, 36), 28, blue, FontStyle.Bold, TextAnchor.MiddleCenter);
+        Text title = MakeText(p, "Title", "NO CAMERAS", new Vector2(0, 372), new Vector2(600, 36), 28, new Color(0.9255f, 0.6451f, 0.8157f, 1f), FontStyle.Bold, TextAnchor.MiddleCenter);
 
         // ---- power toggle (top right) ----
-        GameObject powerBtn = MakeButton(p, udon, "ON", "TogglePower", new Vector2(370f, 372f), new Vector2(110f, 40f), new Color(0.20f, 0.50f, 0.30f));
+        GameObject powerBtn = MakeButton(p, udon, "ON", "TogglePower", new Vector2(370f, 372f), new Vector2(110f, 40f), new Color(0.9216f, 0.9412f, 0.9373f, 1f));
         Text powerLabel = powerBtn.GetComponentInChildren<Text>();
         Image powerImage = powerBtn.GetComponent<Image>();
 
@@ -244,7 +244,7 @@ public static class UdonCameraBuilder
         frame.anchoredPosition = new Vector2(0f, 170f);
         frame.sizeDelta = new Vector2(664f, 377f);
         Image frameImg = frame.gameObject.AddComponent<Image>();
-        frameImg.color = new Color(0f, 0f, 0f, 0.9f);
+        frameImg.color = new Color(0.0392f, 0.0706f, 0.0686f, 0.9f);
         frameImg.raycastTarget = false;
 
         RectTransform screenRT = NewRect(p, "Screen");
@@ -255,14 +255,14 @@ public static class UdonCameraBuilder
             screen.texture = sys.resolutionTextures[Mathf.Clamp(sys.defaultResolution, 0, sys.resolutionTextures.Length - 1)];
         screen.raycastTarget = false;
 
-        Text hint = MakeText(p, "Hint", "No camera selected", new Vector2(0, 170), new Vector2(600, 60), 24, dim, FontStyle.Normal, TextAnchor.MiddleCenter);
+        Text hint = MakeText(p, "Hint", "No camera selected", new Vector2(0, 170), new Vector2(600, 60), 24, new Color(0.5422f, 0.5812f, 0.5773f, 1f), FontStyle.Normal, TextAnchor.MiddleCenter);
 
         // ---- field of view + resolution ----
-        Text fovLabel = MakeText(p, "FovLabel", "FOV: 70", new Vector2(-300f, -60f), new Vector2(130, 36), 20, Color.white, FontStyle.Bold, TextAnchor.MiddleCenter);
+        Text fovLabel = MakeText(p, "FovLabel", "FOV: 70", new Vector2(-300f, -60f), new Vector2(130, 36), 20, new Color(0.9216f, 0.9412f, 0.9373f, 1f), FontStyle.Bold, TextAnchor.MiddleCenter);
         Slider fov = MakeSlider(p, "FovSlider", new Vector2(-120f, -60f), 230f, sys.minFov, sys.maxFov, 70f);
-        MakeButton(p, udon, "-", "ResDown", new Vector2(60f, -60f), new Vector2(60f, 40f), nav);
-        Text resLabel = MakeText(p, "ResolutionLabel", "512x288", new Vector2(170f, -60f), new Vector2(150, 36), 20, Color.white, FontStyle.Bold, TextAnchor.MiddleCenter);
-        MakeButton(p, udon, "+", "ResUp", new Vector2(280f, -60f), new Vector2(60f, 40f), nav);
+        MakeButton(p, udon, "-", "ResDown", new Vector2(60f, -60f), new Vector2(60f, 40f), new Color(0.6418f, 0.3782f, 0.4278f, 1f));
+        Text resLabel = MakeText(p, "ResolutionLabel", "512x288", new Vector2(170f, -60f), new Vector2(150, 36), 20, new Color(0.9216f, 0.9412f, 0.9373f, 1f), FontStyle.Bold, TextAnchor.MiddleCenter);
+        MakeButton(p, udon, "+", "ResUp", new Vector2(280f, -60f), new Vector2(60f, 40f), new Color(0.6418f, 0.3782f, 0.4278f, 1f));
 
         // ---- manual control: arrow pad (hold an arrow to keep moving), circle in the middle to recentre ----
         // hidden when watching a player's eyes, or when the feed doesn't allow manual control
@@ -271,16 +271,16 @@ public static class UdonCameraBuilder
         Color pad = new Color(0.22f, 0.26f, 0.40f);
         Vector2 padCentre = new Vector2(330f, -150f);
         Vector2 arrow = new Vector2(56f, 46f);
-        MakeHoldButton(mg, udon, "^", "HoldUp", padCentre + new Vector2(0f, 45f), arrow, pad);
-        MakeHoldButton(mg, udon, "v", "HoldDown", padCentre + new Vector2(0f, -45f), arrow, pad);
-        MakeHoldButton(mg, udon, "<", "HoldLeft", padCentre + new Vector2(-72f, 0f), arrow, pad);
-        MakeHoldButton(mg, udon, ">", "HoldRight", padCentre + new Vector2(72f, 0f), arrow, pad);
-        MakeCenterButton(mg, udon, padCentre, 46f, new Color(0.30f, 0.50f, 0.80f));
+        MakeHoldButton(mg, udon, "^", "HoldUp", padCentre + new Vector2(0f, 45f), arrow, new Color(0.6226f, 0.3824f, 0.4628f, 1f));
+        MakeHoldButton(mg, udon, "v", "HoldDown", padCentre + new Vector2(0f, -45f), arrow, new Color(0.5843f, 0.3906f, 0.5326f, 1f));
+        MakeHoldButton(mg, udon, "<", "HoldLeft", padCentre + new Vector2(-72f, 0f), arrow, new Color(0.6035f, 0.3865f, 0.4977f, 1f));
+        MakeHoldButton(mg, udon, ">", "HoldRight", padCentre + new Vector2(72f, 0f), arrow, new Color(0.6035f, 0.3865f, 0.4977f, 1f));
+        MakeCenterButton(mg, udon, padCentre, 46f, new Color(0.8132f, 0.4172f, 0.5608f, 1f));
 
-        GameObject modeBtn = MakeButton(mg, udon, "MODE: AUTO", "ToggleMode", new Vector2(-300f, -180f), new Vector2(190f, 40f), act);
+        GameObject modeBtn = MakeButton(mg, udon, "MODE: AUTO", "ToggleMode", new Vector2(-300f, -180f), new Vector2(190f, 40f), new Color(0.9216f, 0.9412f, 0.9373f, 1f));
         Text modeLabel = modeBtn.GetComponentInChildren<Text>();
         modeLabel.fontSize = 18;
-        Text panTiltLabel = MakeText(mg, "PanTiltLabel", "Automatic sweep", new Vector2(-80f, -180f), new Vector2(210f, 36), 18, Color.white, FontStyle.Bold, TextAnchor.MiddleCenter);
+        Text panTiltLabel = MakeText(mg, "PanTiltLabel", "Automatic sweep", new Vector2(-80f, -180f), new Vector2(210f, 36), 18, new Color(0.9216f, 0.9412f, 0.9373f, 1f), FontStyle.Bold, TextAnchor.MiddleCenter);
 
         // ---- see through a player's eyes (hidden by the script unless Allow Player View is ticked) ----
         GameObject playerGroup = MakeGroup(p, "PlayerViewGroup");
@@ -397,7 +397,7 @@ public static class UdonCameraBuilder
         GameObject list = MakeGroup(parent, "PlayerList");
 
         RectTransform content;
-        ScrollRect sr = MakeScroll(list.transform, "PlayerListScroll", "PlayerListContent", new Vector2(0f, 170f), new Vector2(380f, 360f), new Color(0.10f, 0.10f, 0.15f, 0.98f), out content);
+        ScrollRect sr = MakeScroll(list.transform, "PlayerListScroll", "PlayerListContent", new Vector2(0f, 170f), new Vector2(380f, 360f), new Color(0.2133f, 0.2605f, 0.2648f, 0.98f), out content);
 
         int rows = UdonCameraSystem.PLAYER_ROWS;
         GameObject[] rowGOs = new GameObject[rows];
@@ -412,11 +412,11 @@ public static class UdonCameraBuilder
             rt.sizeDelta = new Vector2(344f, 36f);
 
             Image img = rt.gameObject.AddComponent<Image>();
-            img.color = new Color(0.2f, 0.22f, 0.32f);
+            img.color = new Color(0.4479f, 0.3085f, 0.4101f, 1f);
             Button b = rt.gameObject.AddComponent<Button>();
             b.targetGraphic = img;
 
-            texts[r] = MakeText(rt, "RowText" + r, "", Vector2.zero, new Vector2(324f, 34f), 22, Color.white, FontStyle.Bold, TextAnchor.MiddleLeft);
+            texts[r] = MakeText(rt, "RowText" + r, "", Vector2.zero, new Vector2(324f, 34f), 22, new Color(0.9216f, 0.9412f, 0.9373f, 1f), FontStyle.Bold, TextAnchor.MiddleLeft);
             UnityEventTools.AddStringPersistentListener(b.onClick, new UnityAction<string>(udon.SendCustomEvent), "PickPlayer" + r);
             rowGOs[r] = rt.gameObject;
         }
